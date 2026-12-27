@@ -1,0 +1,266 @@
+const courses = [
+  {
+    title: "Pemrograman Web",
+    category: "Pengembangan",
+    progress: 68,
+    lessons: "20/25 modul",
+    cover: "cover-purple",
+    icon: '<path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/>'
+  },
+  {
+    title: "Basis Data",
+    category: "Data",
+    progress: 45,
+    lessons: "20/20 modul",
+    cover: "cover-orange",
+    icon: '<ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7"/>'
+  },
+  {
+    title: "Jaringan Komputer",
+    category: "Infrastruktur",
+    progress: 82,
+    lessons: "20/22 modul",
+    cover: "cover-blue",
+    icon: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M5 17v-5h14v5"/>'
+  },
+  {
+    title: "Keamanan Sistem",
+    category: "Cyber Security",
+    progress: 36,
+    lessons: "20/22 modul",
+    cover: "cover-green",
+    icon: '<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>'
+  }
+];
+
+const tasks = [
+  { day: "29", month: "Jul", title: "Laporan Praktikum 4", course: "Pemrograman Web", status: "" },
+  { day: "31", month: "Jul", title: "Normalisasi Tabel", course: "Basis Data", status: "" },
+  { day: "02", month: "Aug", title: "Konfigurasi Router", course: "Jaringan Komputer", status: "done" }
+];
+
+const courseGrid = document.querySelector("#courseGrid");
+const taskList = document.querySelector("#taskList");
+const searchInput = document.querySelector("#searchInput");
+const sidebar = document.querySelector("#sidebar");
+const mainContent = document.querySelector("#mainContent");
+const dashboardMarkup = mainContent.innerHTML;
+let materialPage = 1;
+let materialFilter = "Semua";
+
+const materials = [
+  { title: "Pengantar Pemrograman Web", course: "Pemrograman Web", duration: "35 menit", status: "Selesai" },
+  { title: "Struktur HTML Semantik", course: "Pemrograman Web", duration: "42 menit", status: "Selesai" },
+  { title: "Layout CSS Modern", course: "Pemrograman Web", duration: "50 menit", status: "Dipelajari" },
+  { title: "Responsive Web Design", course: "Pemrograman Web", duration: "48 menit", status: "Belum" },
+  { title: "Dasar JavaScript", course: "Pemrograman Web", duration: "55 menit", status: "Belum" },
+  { title: "Konsep Basis Data", course: "Basis Data", duration: "38 menit", status: "Selesai" },
+  { title: "Entity Relationship Diagram", course: "Basis Data", duration: "46 menit", status: "Selesai" },
+  { title: "Model Relasional", course: "Basis Data", duration: "40 menit", status: "Dipelajari" },
+  { title: "SQL SELECT & JOIN", course: "Basis Data", duration: "52 menit", status: "Belum" },
+  { title: "Normalisasi Database", course: "Basis Data", duration: "44 menit", status: "Belum" },
+  { title: "Arsitektur Jaringan", course: "Jaringan Komputer", duration: "36 menit", status: "Selesai" },
+  { title: "Model OSI dan TCP/IP", course: "Jaringan Komputer", duration: "41 menit", status: "Selesai" },
+  { title: "Alamat IP dan Subnet", course: "Jaringan Komputer", duration: "58 menit", status: "Dipelajari" },
+  { title: "Konfigurasi Switch", course: "Jaringan Komputer", duration: "47 menit", status: "Belum" },
+  { title: "Routing Dinamis", course: "Jaringan Komputer", duration: "54 menit", status: "Belum" },
+  { title: "Dasar Keamanan Sistem", course: "Keamanan Sistem", duration: "39 menit", status: "Selesai" },
+  { title: "Ancaman dan Serangan", course: "Keamanan Sistem", duration: "43 menit", status: "Dipelajari" },
+  { title: "Autentikasi dan Otorisasi", course: "Keamanan Sistem", duration: "51 menit", status: "Belum" },
+  { title: "Keamanan Jaringan", course: "Keamanan Sistem", duration: "49 menit", status: "Belum" },
+  { title: "Evaluasi Keamanan Sistem", course: "Keamanan Sistem", duration: "45 menit", status: "Belum" }
+];
+
+function renderCourses(items = courses) {
+  courseGrid.innerHTML = items.map(course => `
+    <article class="course-card" data-title="${course.title.toLowerCase()}">
+      <div class="course-cover ${course.cover}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">${course.icon}</svg>
+      </div>
+      <div class="course-body">
+        <span class="course-category">${course.category}</span>
+        <h3>${course.title}</h3>
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-bar" style="width:${course.progress}%"></div></div>
+          <span>${course.progress}%</span>
+        </div>
+        <div class="course-meta">
+          <span>${course.lessons}</span>
+          <span>Update terbaru</span>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function renderTasks() {
+  taskList.innerHTML = tasks.map(task => `
+    <article class="task-item">
+      <div class="task-date"><div><strong>${task.day}</strong><span>${task.month}</span></div></div>
+      <div class="task-copy"><strong>${task.title}</strong><span>${task.course}</span></div>
+      <span class="task-status ${task.status}" title="${task.status ? "Selesai" : "Belum selesai"}"></span>
+    </article>
+  `).join("");
+}
+
+function renderMaterials() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  const filtered = materials.filter(item =>
+    (materialFilter === "Semua" || item.status === materialFilter) &&
+    (item.title.toLowerCase().includes(keyword) || item.course.toLowerCase().includes(keyword))
+  );
+  const perPage = 8;
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage));
+  materialPage = Math.min(materialPage, pages);
+  const start = (materialPage - 1) * perPage;
+  const visible = filtered.slice(start, start + perPage);
+
+  mainContent.innerHTML = `
+    <section class="page-heading">
+      <div><p class="eyebrow">Perpustakaan pembelajaran</p><h1>Materi Pembelajaran</h1></div>
+      <span class="count-chip">${filtered.length} materi</span>
+    </section>
+    <section class="material-toolbar">
+      <div class="filter-tabs" role="tablist">
+        ${["Semua", "Dipelajari", "Selesai", "Belum"].map(filter =>
+          `<button class="filter-tab ${materialFilter === filter ? "active" : ""}" data-filter="${filter}">${filter}</button>`
+        ).join("")}
+      </div>
+    </section>
+    <section class="material-grid">
+      ${visible.map((item, index) => `
+        <article class="material-card">
+          <div class="material-number">${String(start + index + 1).padStart(2, "0")}</div>
+          <div class="material-copy">
+            <span>${item.course}</span>
+            <h3>${item.title}</h3>
+            <small>${item.duration} · PDF & Video</small>
+          </div>
+          <span class="material-status ${item.status.toLowerCase()}">${item.status}</span>
+        </article>
+      `).join("")}
+    </section>
+    ${filtered.length === 0 ? '<div class="empty-state">Materi tidak ditemukan.</div>' : ""}
+    <nav class="pagination" aria-label="Navigasi halaman materi">
+      <button id="prevPage" ${materialPage === 1 ? "disabled" : ""}>‹</button>
+      ${Array.from({ length: pages }, (_, i) => `<button class="page-number ${materialPage === i + 1 ? "active" : ""}" data-page-number="${i + 1}">${i + 1}</button>`).join("")}
+      <button id="nextPage" ${materialPage === pages ? "disabled" : ""}>›</button>
+    </nav>
+  `;
+
+  document.querySelectorAll("[data-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+      materialFilter = button.dataset.filter;
+      materialPage = 1;
+      renderMaterials();
+    });
+  });
+  document.querySelectorAll("[data-page-number]").forEach(button => {
+    button.addEventListener("click", () => {
+      materialPage = Number(button.dataset.pageNumber);
+      renderMaterials();
+    });
+  });
+  document.querySelector("#prevPage")?.addEventListener("click", () => {
+    if (materialPage > 1) { materialPage--; renderMaterials(); }
+  });
+  document.querySelector("#nextPage")?.addEventListener("click", () => {
+    if (materialPage < pages) { materialPage++; renderMaterials(); }
+  });
+}
+
+function bindDashboardEvents() {
+  document.querySelector("#continueButton")?.addEventListener("click", () => {
+    showToast("Membuka Pemrograman Web...");
+    document.querySelector(".course-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  document.querySelectorAll("[data-page]").forEach(button => {
+    if (button.classList.contains("nav-item")) return;
+    button.addEventListener("click", () => {
+      document.querySelector(`.nav-item[data-page="${button.dataset.page}"]`)?.click();
+    });
+  });
+}
+
+function showToast(message) {
+  const toast = document.querySelector("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timeout);
+  showToast.timeout = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+renderCourses();
+renderTasks();
+
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+    item.classList.add("active");
+    sidebar.classList.remove("open");
+    const page = item.dataset.page;
+    if (page === "dashboard") {
+      mainContent.innerHTML = dashboardMarkup;
+      renderCourses();
+      renderTasks();
+      bindDashboardEvents();
+      showToast("Anda berada di Dashboard");
+    } else if (page === "materials") {
+      searchInput.value = "";
+      renderMaterials();
+      showToast("20 materi tersedia");
+    } else {
+      showToast(`Menu ${item.textContent.trim()} dibuka`);
+    }
+  });
+});
+
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    if (button.classList.contains("nav-item")) return;
+    document.querySelector(`.nav-item[data-page="${button.dataset.page}"]`)?.click();
+  });
+});
+
+document.querySelector("#menuButton").addEventListener("click", () => sidebar.classList.toggle("open"));
+
+document.querySelector("#continueButton").addEventListener("click", () => {
+  showToast("Membuka Pemrograman Web...");
+  document.querySelector(".course-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+searchInput.addEventListener("input", event => {
+  const keyword = event.target.value.trim().toLowerCase();
+  if (document.querySelector(".nav-item[data-page=\"materials\"]")?.classList.contains("active")) {
+    materialPage = 1;
+    renderMaterials();
+    return;
+  }
+  const grid = document.querySelector("#courseGrid");
+  if (!grid) return;
+  const filtered = courses.filter(course =>
+    course.title.toLowerCase().includes(keyword) ||
+    course.category.toLowerCase().includes(keyword)
+  );
+  grid.innerHTML = filtered.map(course => `
+    <article class="course-card">
+      <div class="course-cover ${course.cover}">
+        <svg viewBox="0 0 24 24" aria-hidden="true">${course.icon}</svg>
+      </div>
+      <div class="course-body">
+        <span class="course-category">${course.category}</span>
+        <h3>${course.title}</h3>
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-bar" style="width:${course.progress}%"></div></div>
+          <span>${course.progress}%</span>
+        </div>
+        <div class="course-meta"><span>${course.lessons}</span><span>Update terbaru</span></div>
+      </div>
+    </article>
+  `).join("");
+});
+
+document.querySelector(".notification-button").addEventListener("click", () => {
+  document.querySelector(".notification-dot")?.remove();
+  showToast("Tidak ada notifikasi baru");
+});
